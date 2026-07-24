@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  background: #0a0d10;
+  font-family: 'Inter', sans-serif;
+}
+
+::selection {
+  background: #c9a15c;
+  color: #0a0d10;
+}
+
+/* subtle film-grain so flat dark sections never look like a plain gradient default */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* layered text-shadow "extrusion" for the 3D vote wordmark, cheap on mobile GPUs */
+.extrude-gold {
+  color: #f2efe9;
+  text-shadow:
+    0 1px 0 #e4c486,
+    0 2px 0 #dcb975,
+    0 3px 0 #d3ad65,
+    0 4px 0 #caa156,
+    0 5px 0 #c19548,
+    0 6px 0 #b98a3d,
+    0 7px 0 #9c7a3f,
+    0 8px 10px rgba(0, 0, 0, 0.5),
+    0 14px 24px rgba(0, 0, 0, 0.45);
+}
+
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+.podium-glow {
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 60px rgba(201, 161, 92, 0.12));
+}
+
+/* the cutout image: lift it visually since we don't control the original lighting pass */
+.photo-cutout {
+  filter: brightness(1.08) contrast(1.12) saturate(1.05) drop-shadow(0 25px 45px rgba(0, 0, 0, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

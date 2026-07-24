@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feedback — Admin</title>
+  <style>
+    body { font-family: -apple-system, Inter, sans-serif; background: #0A0D10; color: #F2EFE9; margin: 0; padding: 2rem 1.25rem; }
+    h1 { font-size: 1.25rem; margin-bottom: 1rem; }
+    .row { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    input { flex: 1; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid #333; background: #171D23; color: #F2EFE9; }
+    button { padding: 0.6rem 1rem; border-radius: 8px; border: none; background: #C9A15C; color: #0A0D10; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid #222; vertical-align: top; }
+    th { color: #7C8791; font-weight: 500; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em; }
+    .empty, .err { color: #7C8791; padding: 1rem 0; }
+    .err { color: #e07a7a; }
+  </style>
+</head>
+<body>
+  <h1>Feedback submissions</h1>
+  <div class="row">
+    <input id="token" type="password" placeholder="Admin token (from server/.env)" />
+    <button onclick="load()">View</button>
+  </div>
+  <div id="out"></div>
+
+  <script>
+    async function load() {
+      const token = document.getElementById('token').value
+      const out = document.getElementById('out')
+      out.innerHTML = 'Loading…'
+      try {
+        const res = await fetch('/api/feedback?token=' + encodeURIComponent(token))
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          out.innerHTML = '<p class="err">' + (err.message || 'Unauthorized') + '</p>'
+          return
+        }
+        const data = await res.json()
+        if (!data.length) {
+          out.innerHTML = '<p class="empty">No submissions yet.</p>'
+          return
+        }
+        const rows = data.map(d => `
+          <tr>
+            <td>${new Date(d.submittedAt).toLocaleString()}</td>
+            <td>${escapeHtml(d.name) || '—'}</td>
+            <td>${escapeHtml(d.batch) || '—'}</td>
+            <td>${escapeHtml(d.message)}</td>
+          </tr>
+        `).join('')
+        out.innerHTML = `
+          <table>
+            <thead><tr><th>Submitted</th><th>Name</th><th>Batch</th><th>Message</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `
+      } catch (e) {
+        out.innerHTML = '<p class="err">Could not reach the server. Is it running?</p>'
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div')
+      div.textContent = str || ''
+      return div.innerHTML
+    }
+  </script>
+</body>
+</html>
